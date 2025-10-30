@@ -79,7 +79,7 @@ export const marks: Mark[] = [
   { studentId: '4', subjectId: 'ME101', internal: 78, external: 70 },
   // Ethan Hunt - At risk
   { studentId: '5', subjectId: 'CS201', internal: 55, external: 45 },
-  { studentid: '5', subjectId: 'CS202', internal: 60, external: 50 },
+  { studentId: '5', subjectId: 'CS202', internal: 60, external: 50 },
   // Fiona Glenanne
   { studentId: '6', subjectId: 'CS201', internal: 95, external: 92 },
   { studentId: '6', subjectId: 'CS202', internal: 88, external: 91 },

@@ -16,13 +16,17 @@ export default function StudentDetailsPage({
   const studentMarks = marks.filter((m) => m.studentId === student.id);
   const studentAttendance = attendance.find((a) => a.studentId === student.id);
 
-  const performanceData = studentMarks.map((mark) => {
-    const subject = subjects.find((s) => s.id === mark.subjectId);
+  // Show all subjects for the student's department and year, even if they don't have marks yet.
+  const relevantSubjects = subjects.filter(s => s.department === student.department && s.year <= student.year);
+
+  const performanceData = relevantSubjects.map((subject) => {
+    const mark = studentMarks.find(m => m.subjectId === subject.id);
     return {
-      subject: subject?.name ?? 'Unknown',
-      internal: mark.internal,
-      external: mark.external,
-      total: mark.internal + mark.external,
+      subjectId: subject.id,
+      subject: subject.name,
+      internal: mark?.internal ?? 0,
+      external: mark?.external ?? 0,
+      total: (mark?.internal ?? 0) + (mark?.external ?? 0),
     };
   });
   

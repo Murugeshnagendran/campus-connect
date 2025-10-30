@@ -36,7 +36,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { generateStudentPerformanceSummary } from '@/ai/flows/generate-student-performance-summary';
-
+import { Input } from '@/components/ui/input';
 import type { Student, Attendance } from '@/lib/types';
 import { formatGrade } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -47,12 +47,15 @@ import {
   Mail,
   RefreshCw,
   User,
+  Save,
+  Pencil,
 } from 'lucide-react';
 import React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
 type PerformanceData = {
+  subjectId: string;
   subject: string;
   internal: number;
   external: number;
@@ -66,13 +69,46 @@ interface StudentDetailsClientProps {
 }
 
 export function StudentDetailsClient({
-  student,
-  attendance,
-  performanceData,
+  student: initialStudent,
+  attendance: initialAttendance,
+  performanceData: initialPerformanceData,
 }: StudentDetailsClientProps) {
+  const [student, setStudent] = React.useState(initialStudent);
+  const [attendance, setAttendance] = React.useState(initialAttendance);
+  const [performanceData, setPerformanceData] = React.useState(initialPerformanceData);
+
   const [summary, setSummary] = React.useState('');
   const [isLoadingSummary, setIsLoadingSummary] = React.useState(false);
+  const [isEditing, setIsEditing] = React.useState(false);
   const { toast } = useToast();
+
+  const handleAttendanceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newPercentage = Number(e.target.value);
+    setAttendance(prev => ({...prev!, studentId: student.id, percentage: newPercentage}));
+  };
+
+  const handleMarksChange = (subjectId: string, markType: 'internal' | 'external', value: number) => {
+    setPerformanceData(prevData => prevData.map(p => {
+      if (p.subjectId === subjectId) {
+        const updatedPerf = { ...p, [markType]: value };
+        updatedPerf.total = updatedPerf.internal + updatedPerf.external;
+        return updatedPerf;
+      }
+      return p;
+    }));
+  };
+
+  const handleSaveChanges = () => {
+    // Here you would typically make an API call to save the data.
+    // For this demo, we'll just show a toast message.
+    console.log("Saving data:", { attendance, performanceData });
+    toast({
+      title: 'Changes Saved',
+      description: "The student's records have been updated.",
+    });
+    setIsEditing(false);
+  };
+
 
   const handleGenerateSummary = async () => {
     setIsLoadingSummary(true);
@@ -132,9 +168,26 @@ export function StudentDetailsClient({
              <div className="flex items-center gap-2"> <Mail className="w-4 h-4"/> {student.email} </div>
              <div className="flex items-center gap-2"> <GraduationCap className="w-4 h-4"/> {student.department}</div>
              <div className="flex items-center gap-2"> <User className="w-4 h-4"/> Year {student.year}</div>
-             <div className="flex items-center gap-2"> <Calendar className="w-4 h-4"/> Attendance: <span className="font-semibold text-foreground">{attendance?.percentage ?? 'N/A'}%</span></div>
+             <div className="flex items-center gap-2"> <Calendar className="w-4 h-4"/> Attendance: 
+                {isEditing ? (
+                    <Input type="number" value={attendance?.percentage ?? 0} onChange={handleAttendanceChange} className="w-20 h-8" />
+                ) : (
+                    <span className="font-semibold text-foreground">{attendance?.percentage ?? 'N/A'}%</span>
+                )}
+             </div>
           </div>
         </CardHeader>
+        <CardContent>
+            {isEditing ? (
+                 <Button onClick={handleSaveChanges} size="sm">
+                    <Save className="mr-2 h-4 w-4" /> Save Changes
+                </Button>
+            ) : (
+                <Button onClick={() => setIsEditing(true)} variant="outline" size="sm">
+                    <Pencil className="mr-2 h-4 w-4" /> Edit Records
+                </Button>
+            )}
+        </CardContent>
       </Card>
       <Tabs defaultValue="marks">
         <TabsList>
@@ -162,16 +215,20 @@ export function StudentDetailsClient({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {performanceData.map((perf, index) => (
-                    <TableRow key={index}>
+                  {performanceData.map((perf) => (
+                    <TableRow key={perf.subjectId}>
                       <TableCell className="font-medium">
                         {perf.subject}
                       </TableCell>
                       <TableCell className="text-center">
-                        {perf.internal}
+                        {isEditing ? (
+                            <Input type="number" value={perf.internal} onChange={(e) => handleMarksChange(perf.subjectId, 'internal', Number(e.target.value))} className="w-20 h-8 mx-auto" />
+                        ) : perf.internal}
                       </TableCell>
                       <TableCell className="text-center">
-                        {perf.external}
+                        {isEditing ? (
+                            <Input type="number" value={perf.external} onChange={(e) => handleMarksChange(perf.subjectId, 'external', Number(e.target.value))} className="w-20 h-8 mx-auto" />
+                        ) : perf.external}
                       </TableCell>
                       <TableCell className="text-center font-bold">
                         {perf.total}
