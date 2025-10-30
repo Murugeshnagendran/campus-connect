@@ -65,9 +65,9 @@ export function StudentForm({ isOpen, onOpenChange, student, onSubmit }: Student
   });
 
   React.useEffect(() => {
-    if (student) {
+    if (isOpen && student) {
       form.reset(student);
-    } else {
+    } else if (isOpen && !student) {
       form.reset({
         name: '',
         rollNo: '',
@@ -80,9 +80,9 @@ export function StudentForm({ isOpen, onOpenChange, student, onSubmit }: Student
 
   const handleSubmit = (values: StudentFormValues) => {
     onSubmit({
-      ...student,
       id: student?.id ?? '', // ID will be handled by parent
       ...values,
+      avatar: student?.avatar,
     });
   };
 

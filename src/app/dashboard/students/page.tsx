@@ -36,15 +36,16 @@ export default function StudentsPage() {
     setStudents(students.filter(s => s.id !== studentId));
   };
   
-  const handleFormSubmit = (student: Student) => {
+  const handleFormSubmit = (studentData: Student) => {
     if (selectedStudent) {
       // Update existing student
-      setStudents(students.map(s => s.id === student.id ? student : s));
+      setStudents(students.map(s => s.id === selectedStudent.id ? {...s, ...studentData} : s));
     } else {
       // Add new student
-      const newStudent = { ...student, id: (students.length + 1).toString(), avatar: `https://picsum.photos/seed/${student.name}/100/100`};
+      const newStudent = { ...studentData, id: (students.length + 1).toString(), avatar: `https://picsum.photos/seed/${studentData.name}/100/100`};
       setStudents([...students, newStudent]);
     }
+    setSelectedStudent(undefined);
     setIsFormOpen(false);
   };
 
@@ -75,7 +76,12 @@ export default function StudentsPage() {
     </Card>
     <StudentForm 
         isOpen={isFormOpen}
-        onOpenChange={setIsFormOpen}
+        onOpenChange={(isOpen) => {
+            if (!isOpen) {
+                setSelectedStudent(undefined);
+            }
+            setIsFormOpen(isOpen);
+        }}
         student={selectedStudent}
         onSubmit={handleFormSubmit}
     />
