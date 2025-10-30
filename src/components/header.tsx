@@ -26,7 +26,8 @@ import {
   BookCopy,
   BrainCircuit,
   LogOut,
-  Settings
+  Settings,
+  ClipboardEdit
 } from 'lucide-react';
 import { Logo } from './logo';
 import { usePathname } from 'next/navigation';
@@ -37,6 +38,7 @@ const navLinks = [
     { href: '/dashboard', icon: Home, label: 'Dashboard' },
     { href: '/dashboard/students', icon: Users, label: 'Students' },
     { href: '/dashboard/subjects', icon: BookCopy, label: 'Subjects' },
+    { href: '/dashboard/marks', icon: ClipboardEdit, label: 'Marks Entry' },
     { href: '/dashboard/ai-insights', icon: BrainCircuit, label: 'AI Insights' },
 ];
 

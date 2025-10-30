@@ -26,6 +26,7 @@ import {
   Settings,
   PanelLeft,
   Search,
+  ClipboardEdit,
 } from 'lucide-react';
 import { Logo } from '@/components/logo';
 import { usePathname } from 'next/navigation';
@@ -36,6 +37,7 @@ const navLinks = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/dashboard/students', icon: Users, label: 'Students' },
   { href: '/dashboard/subjects', icon: BookCopy, label: 'Subjects' },
+  { href: '/dashboard/marks', icon: ClipboardEdit, label: 'Marks Entry' },
   { href: '/dashboard/ai-insights', icon: BrainCircuit, label: 'AI Insights' },
 ];
 
