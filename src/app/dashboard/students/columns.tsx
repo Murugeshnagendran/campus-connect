@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
@@ -16,7 +17,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { Student } from "@/lib/types"
 import Link from "next/link"
 
-export const columns: ColumnDef<Student>[] = [
+type GetColumnsOptions = {
+  onEdit: (student: Student) => void;
+  onDelete: (studentId: string) => void;
+}
+
+export const columns = ({ onEdit, onDelete }: GetColumnsOptions): ColumnDef<Student>[] => [
   {
     accessorKey: "name",
     header: "Name",
@@ -73,9 +79,14 @@ export const columns: ColumnDef<Student>[] = [
             <DropdownMenuItem asChild>
               <Link href={`/dashboard/students/${student.id}`}>View Details</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem>Edit Student</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEdit(student)}>Edit Student</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Delete Student</DropdownMenuItem>
+            <DropdownMenuItem 
+              className="text-destructive"
+              onClick={() => onDelete(student.id)}
+            >
+              Delete Student
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )
