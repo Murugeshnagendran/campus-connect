@@ -37,6 +37,7 @@ import {
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import Link from 'next/link';
 import { students, subjects } from '@/lib/data';
+import React from 'react';
 
 const performanceData = [
   { subject: 'Math', avg: 82 },
@@ -49,6 +50,17 @@ const performanceData = [
 const topStudents = students.slice(0, 5); // Example data
 
 export default function Dashboard() {
+  const [topStudentGrades, setTopStudentGrades] = React.useState<Record<string, string>>({});
+
+  React.useEffect(() => {
+    const grades: Record<string, string> = {};
+    topStudents.forEach(student => {
+      grades[student.id] = (Math.random() * 10 + 90).toFixed(1);
+    });
+    setTopStudentGrades(grades);
+  }, []);
+
+
   return (
     <div className="flex flex-col gap-4 md:gap-8">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
@@ -129,7 +141,7 @@ export default function Dashboard() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right font-medium">
-                      { (Math.random() * 10 + 90).toFixed(1) }%
+                      {topStudentGrades[student.id] ? `${topStudentGrades[student.id]}%` : '...'}
                     </TableCell>
                   </TableRow>
                 ))}
